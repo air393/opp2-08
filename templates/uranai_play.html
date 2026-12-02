@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>占いアプリ - 結果</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='uranai.css') }}">
+</head>
+<body>
+  <main>
+    <h1>占い結果</h1>
+    <p class="result_meta">{{ name }}（{{ birthday }}）</p>
+    <p class="result_rank">運勢レベル：{{ rank }}</p>
+    <h2>{{ result_message }}</h2>
+    <div class="btn_group">
+      <a href="/uranai">もう一度占う</a>
+      <button type="button" onclick="window.history.back(); return false;">戻る</button>
+    </div>
+  </main>
+</body>
+</html>
