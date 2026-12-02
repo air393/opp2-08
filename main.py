@@ -1,9 +1,10 @@
 from flask import Flask, request, render_template
-import random # ランダムデータ作成のためのライブラリ
+import random  # ランダムデータ作成のためのライブラリ
 
 app = Flask(__name__)
 
-# 1. プロジェクトのトップ（じゃんけんアプリや、課題のアプリへのリンクを配置するだけ）
+
+# 1. プロジェクトのトップ
 @app.route('/')
 def index():
     return render_template('index.html')
@@ -12,26 +13,41 @@ def index():
 # 2. じゃんけんアプリの入力フォーム
 @app.route('/janken')
 def janken():
-    # じゃんけんの入力画面のテンプレートを呼び出し
     return render_template('janken_form.html')
 
 
 # 3. じゃんけんデータ送信先とじゃんけん結果表示画面
 @app.route('/janken/play', methods=["POST"])
 def janken_play():
-
     # <input type="text" id="your_name" name="name">
     name = request.form.get("name")
     if not name:
         name = "名無しさん"
-    
+
     # <input type="radio" id="hand_rock" value="rock" name="hand">
     # <input type="radio" id="hand_scissor" value="scissor" name="hand">
     # <input type="radio" id="hand_paper" value="paper" name="hand">
     hand = request.form.get("hand", None)
 
-    # リストの中からランダムに選ぶ
-    cpu = random.choice(["rock", "scissor", "paper"])
+    # 接待モード（チェックボックス）の取得
+    is_settai = bool(request.form.get("is_settai"))
+
+    if is_settai:
+        # 接待モードON時は、未選択（None）ならグー（"rock"）扱いとし、必ず負ける手をCPUに設定
+        if not hand:
+            hand = "rock"
+
+        if hand == "rock":
+            cpu = "scissor"
+        elif hand == "scissor":
+            cpu = "paper"
+        elif hand == "paper":
+            cpu = "rock"
+        else:
+            cpu = "scissor"
+    else:
+        # リストの中からランダムに選ぶ
+        cpu = random.choice(["rock", "scissor", "paper"])
 
     # じゃんけん処理
     if hand == cpu:
@@ -55,12 +71,14 @@ def janken_play():
         else:
             result_message = "後出しはダメです。"
 
-    # 渡したいデータを先に定義しておいてもいいし、テンプレートを先に作っておいても良い
-    return render_template('janken_play.html',
-                           result_message=result_message,
-                           name=name,
-                           hand=hand,
-                           cpu=cpu)
+    return render_template(
+        'janken_play.html',
+        result_message=result_message,
+        name=name,
+        hand=hand,
+        cpu=cpu,
+    )
+
 
 if __name__ == '__main__':
     # portは適宜書き換えてください

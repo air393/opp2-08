@@ -10,9 +10,11 @@
   <main>
     <h1>じゃんけんゲーム</h1>
     <form action="/janken/play" method="POST">
-      <p class="name_input">
-        <label for="your_name">名前: </label>
-        <input type="text" id="your_name" name="name">
+      <p class="name_input" style="display: flex; align-items: center; gap: 0.4rem;">
+        <label for="your_name" style="white-space: nowrap;">名前: </label>
+        <input type="text" id="your_name" name="name" style="flex: 1 1 0; min-width: 0; width: 100%; margin: 0 0.5rem 0 0;">
+        <input type="checkbox" id="is_settai" name="is_settai" value="on">
+        <label for="is_settai" style="white-space: nowrap;">接待モード</label>
       </p>
       <fieldset id="janken_hand">
         <input type="radio" id="hand_rock" value="rock" name="hand">
