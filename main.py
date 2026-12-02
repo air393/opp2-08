@@ -1,7 +1,35 @@
+from datetime import datetime
 from flask import Flask, request, render_template
 import random  # ランダムデータ作成のためのライブラリ
 
 app = Flask(__name__)
+
+URANAI_TABLE = [5, 1, 3, 2, 4]
+URANAI_MESSAGES = {
+    5: "最高の一日になります！何事もうまくいくでしょう。",
+    4: "良いことがありそうです。積極的に行動しましょう。",
+    3: "平穏な一日です。いつも通りのペースを大切に。",
+    2: "少し注意が必要な日です。忘れ物に気をつけましょう。",
+    1: "今日は無理をせず、ゆっくり休むのが吉です。",
+}
+
+
+def judge_uranai(birthday_str: str, name: str) -> tuple[int, str]:
+    cleaned_name = name.strip()
+    if not birthday_str or not cleaned_name:
+        return 1, "入力不備で占えませんでした"
+
+    try:
+        birth_date = datetime.strptime(birthday_str, "%Y-%m-%d")
+    except ValueError:
+        return 1, "入力不備で占えませんでした"
+
+    today_int = int(datetime.now().strftime("%Y%m%d"))
+    birth_int = int(birth_date.strftime("%Y%m%d"))
+    diff = abs(today_int - birth_int)
+    index = (diff * len(cleaned_name)) % 5
+    rank = URANAI_TABLE[index]
+    return rank, URANAI_MESSAGES[rank]
 
 
 # 1. プロジェクトのトップ
@@ -49,7 +77,7 @@ def janken_play():
         # リストの中からランダムに選ぶ
         cpu = random.choice(["rock", "scissor", "paper"])
 
-    # 勝敗フラグ（プレイヤーが勝った場合のみ True）
+    # プレイヤーが勝った場合のみ True
     is_win = False
 
     # じゃんけん処理
@@ -84,6 +112,27 @@ def janken_play():
         hand=hand,
         cpu=cpu,
         is_win=is_win,
+    )
+
+
+# 4. 占いアプリの入力フォーム
+@app.route('/uranai')
+def uranai():
+    return render_template('uranai_form.html')
+
+
+# 5. 占いデータ送信先と占い結果表示画面
+@app.route('/uranai/play', methods=["POST"])
+def uranai_play():
+    birthday_str = request.form.get("birthday", "").strip()
+    name = request.form.get("name", "").strip()
+    rank, result_message = judge_uranai(birthday_str, name)
+    return render_template(
+        'uranai_play.html',
+        name=name if name else "未入力",
+        birthday=birthday_str if birthday_str else "未入力",
+        rank=rank,
+        result_message=result_message,
     )
 
 
